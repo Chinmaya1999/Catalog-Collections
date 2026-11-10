@@ -28,7 +28,9 @@ import {
   Gift,
   Megaphone,
   IndianRupee,
-  CalendarDays
+  CalendarDays,
+  Receipt,
+  Wallet
 } from 'lucide-react';
 import PDFViewer from '../components/PDFViewer';
 import { API_ENDPOINTS, getImageUrl, getPdfUrl } from '../config/api';
@@ -39,6 +41,8 @@ import AnnouncementsTab from './superadmin/AnnouncementsTab';
 import ProductManagementTab from './superadmin/ProductManagementTab';
 import PriceListTab from './superadmin/PriceListTab';
 import ShopPriceListTab from './superadmin/ShopPriceListTab';
+import BillGeneratorTab from './superadmin/BillGeneratorTab';
+import ExpenseTrackerTab from './superadmin/ExpenseTrackerTab';
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', group: 'Workspace', description: 'Key metrics and quick actions', icon: LayoutDashboard },
@@ -48,6 +52,8 @@ const NAV_ITEMS = [
   { id: 'shop-prices', label: 'Shop Price List', group: 'Shop management', description: 'Shop products and imported PDF price lists', icon: IndianRupee },
   { id: 'products', label: 'Shop Products', group: 'Shop management', description: 'Manage every product shown in the public Shop', icon: Package },
   { id: 'categories', label: 'Categories', group: 'Shop management', description: 'Manage product categories for catalogs', icon: Tag },
+  { id: 'bill-generator', label: 'Bill Generator', group: 'Billing & finance', description: 'Create invoices and quotations for customers', icon: Receipt },
+  { id: 'expenses', label: 'Expense Tracker', group: 'Billing & finance', description: 'Track every day-to-day spend of the store', icon: Wallet },
   { id: 'announcements', label: 'Announcements', group: 'Content & tools', description: 'Run festival offers and discount banners for all users', icon: Megaphone },
   { id: 'catalog-requests', label: 'Catalog Requests', group: 'Content & tools', description: 'View every catalog request, including ones admins deleted', icon: Gift },
   { id: 'catalog-pdfs', label: 'View All PDFs', group: 'Content & tools', description: 'View every uploaded catalog PDF', icon: FileText },
@@ -1024,7 +1030,7 @@ const SuperadminDashboard = () => {
         </div>
 
         <nav aria-label="Superadmin navigation" className="flex-1 space-y-7 overflow-y-auto px-3 py-6">
-          {['Workspace', 'Shop management', 'Content & tools'].map(group => (
+          {['Workspace', 'Shop management', 'Billing & finance', 'Content & tools'].map(group => (
             <div key={group}>
               <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">{group}</p>
               <div className="space-y-1">
@@ -1266,6 +1272,9 @@ const SuperadminDashboard = () => {
         {activeTab === 'price-list' && <PriceListTab />}
 
         {activeTab === 'shop-prices' && <ShopPriceListTab />}
+
+        {activeTab === 'bill-generator' && <BillGeneratorTab />}
+        {activeTab === 'expenses' && <ExpenseTrackerTab />}
 
         {/* Announcements Tab */}
         {activeTab === 'announcements' && <AnnouncementsTab />}

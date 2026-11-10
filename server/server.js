@@ -127,6 +127,7 @@ const productExtractionRoutes = require('./routes/productExtraction');
 const publicProductsRoutes = require('./routes/publicProducts');
 const priceListRoutes = require('./routes/priceList');
 const shopPriceImportRoutes = require('./routes/shopPriceImport');
+const billingRoutes = require('./routes/billing');
 
 // Use routes
 app.use('/api/auth', authRoutes);
@@ -142,6 +143,7 @@ app.use('/api/product-extraction', productExtractionRoutes);
 app.use('/api/products', publicProductsRoutes);
 app.use('/api/price-list', priceListRoutes);
 app.use('/api/shop-price-import', shopPriceImportRoutes);
+app.use('/api/billing', billingRoutes);
 
 // ==================== Health Check ====================
 app.get('/api/health', (req, res) => {

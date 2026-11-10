@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
   announcement: `${API_BASE_URL}/api/announcement`,
   priceList: `${API_BASE_URL}/api/price-list`,
   shopPriceImport: `${API_BASE_URL}/api/shop-price-import`,
+  billing: `${API_BASE_URL}/api/billing`,
   health: `${API_BASE_URL}/api/health`
 };
 
