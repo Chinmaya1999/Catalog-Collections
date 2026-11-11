@@ -190,6 +190,36 @@ router.get('/', async (req, res) => {
   }
 });
 
+// One random published product from every category (photo products preferred) - powers the
+// Shop page's "Premium picks" row. A fresh random sample on every request.
+router.get('/featured', async (req, res) => {
+  try {
+    const categories = await Category.find().sort({ order: 1 }).select('_id name icon');
+    const picks = await Promise.all(categories.map(async (c) => {
+      const base = { isPublished: true, $or: [{ category: c._id }, { categories: c._id }] };
+      const project = { 'source.rawAiJson': 0, attributes: 0, supplierCost: 0, supplierCode: 0 };
+      let [p] = await Product.aggregate([
+        { $match: Product.find({ ...base, 'images.0': { $exists: true } }).cast(Product) },
+        { $sample: { size: 1 } },
+        { $project: project }
+      ]);
+      if (!p) {
+        [p] = await Product.aggregate([
+          { $match: Product.find(base).cast(Product) },
+          { $sample: { size: 1 } },
+          { $project: project }
+        ]);
+      }
+      return p ? { category: { id: c._id, name: c.name, icon: c.icon }, product: p } : null;
+    }));
+    res.set('Cache-Control', 'no-store');
+    res.json({ picks: picks.filter(Boolean) });
+  } catch (error) {
+    console.error('Error fetching featured products:', error);
+    res.status(500).json({ message: 'Error fetching featured products' });
+  }
+});
+
 // Admin-only: supplier cost per product id, for the Shop page's costing view. Authenticated and
 // role-checked - the public endpoints above never return supplierCost (schema select:false).
 router.get('/costs', auth, async (req, res) => {

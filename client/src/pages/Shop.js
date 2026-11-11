@@ -509,6 +509,15 @@ const Shop = () => {
   const [customizingProduct, setCustomizingProduct] = useState(null);
   const [toast, setToast] = useState('');
   const closeCustomizer = useCallback(() => setCustomizingProduct(null), []);
+  const [premiumPicks, setPremiumPicks] = useState([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_ENDPOINTS.products}/featured`)
+      .then((r) => (r.ok ? r.json() : { picks: [] }))
+      .then((d) => { if (!cancelled) setPremiumPicks(d.picks || []); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
   const customizerRef = useRef(null);
   const handleCustomize = useCallback((product) => {
     setCustomizingProduct(product);
@@ -1003,6 +1012,39 @@ const Shop = () => {
             </aside>
 
             <div className="min-w-0">
+        {/* Premium picks: one random product from every category (hidden once filtering) */}
+        {!useAdmin && premiumPicks.length > 0 && !category && !debouncedSearch && !brand && (
+          <div className="pb-6">
+            <h2 className="font-display text-lg font-semibold text-brand-dark mb-3">Premium picks</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+              {premiumPicks.map(({ category: c, product: p }) => (
+                <div key={p._id} className="min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setCategory(c.id)}
+                    className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-500 hover:text-brand-dark"
+                  >
+                    {c.icon} {c.name}
+                  </button>
+                  <ProductCard
+                    product={p}
+                    saved={savedIds.has(p._id)}
+                    onToggleSave={toggleSaved}
+                    selected={!!proposal.items[p._id]}
+                    onToggleSelect={proposal.toggle}
+                    pricing={null}
+                    pr={null}
+                    internal={false}
+                    onEditPricing={setEditingProduct}
+                    onSetCost={setCost}
+                    onCustomize={handleCustomize}
+                    customizing={customizingProduct?._id === p._id}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {/* Count + controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
