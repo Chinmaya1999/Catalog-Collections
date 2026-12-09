@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -9,27 +9,12 @@ import {
   Palette,
   Phone,
   ShieldCheck,
-  Sparkles,
   Truck,
-  Volume2,
-  VolumeX,
   Zap,
 } from 'lucide-react';
 import { API_ENDPOINTS, getImageUrl } from '../config/api';
 import { categoryImage } from '../utils/categoryImages';
-
-const IMAGE_SLIDE_DURATION = 5000;
-
-const heroSlides = [
-  { type: 'video', src: '/uploads/video/20260920_065151_0_UTC_0.mp4', label: 'Behind the scenes' },
-  { type: 'video', src: '/uploads/video/PixVerse_V6_Image_Text_540P_Premium_corporate_.mp4', label: 'Blank to branded' },
-  { type: 'video', src: '/uploads/video/PixVerse_V6_Image_Text_540P_Premium_corporate_-2.mp4', label: 'Precision printing' },
-  { type: 'video', src: '/uploads/video/PixVerse_V6_Image_Text_540P_Premium_corporate_-3.mp4', label: 'Packed and delivered' },
-].map((slide) => ({ ...slide, src: getImageUrl(slide.src) }));
-
-heroSlides.push({ type: 'image', src: '/images/brand-showcase.png', label: 'Everything we make' });
-
-const brandVideoPoster = getImageUrl(`/uploads/video/${encodeURIComponent('ChatGPT Image Sep 20, 2026 at 12_34_56 PM.png')}`);
+import HeroSection from './HeroSection';
 
 const productLines = [
   {
@@ -164,42 +149,6 @@ const CategoryTile = ({ c }) => (
 const CorporateLanding = () => {
   const [allProducts, setAllProducts] = useState(featuredProducts);
   const [categories, setCategories] = useState([]);
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [isMuted, setIsMuted] = useState(true);
-  const [iconOffset, setIconOffset] = useState(0);
-  const videoRef = useRef(null);
-  const reduceMotion = useReducedMotion();
-  const currentSlide = heroSlides[activeSlide];
-  const heroIconCount = Math.min(4, allProducts.length);
-  const floatingProducts = [0, 1].map((slot) => allProducts[(iconOffset + slot) % allProducts.length]);
-
-  const advanceSlide = () => {
-    setActiveSlide((index) => (index + 1) % heroSlides.length);
-  };
-
-  useEffect(() => {
-    if (currentSlide.type !== 'video') return;
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
-    videoEl.src = currentSlide.src;
-    videoEl.load();
-    videoEl.play().catch(() => {});
-  }, [activeSlide, currentSlide]);
-
-  useEffect(() => {
-    if (currentSlide.type !== 'image') return undefined;
-    const timer = setTimeout(advanceSlide, IMAGE_SLIDE_DURATION);
-    return () => clearTimeout(timer);
-  }, [activeSlide, currentSlide]);
-
-  useEffect(() => {
-    if (allProducts.length <= heroIconCount) return undefined;
-    const interval = setInterval(() => {
-      setIconOffset((offset) => (offset + heroIconCount) % allProducts.length);
-    }, 2800);
-    return () => clearInterval(interval);
-  }, [allProducts.length, heroIconCount]);
-
   useEffect(() => {
     let cancelled = false;
 
@@ -243,194 +192,7 @@ const CorporateLanding = () => {
   return (
   <div className="overflow-hidden bg-brand-light text-brand-dark">
     {/* ================= HERO ================= */}
-    <section className="relative -mt-20 overflow-hidden bg-brand-dark text-white">
-      <div className="absolute inset-0">
-        {currentSlide.type === 'video' ? (
-          <video
-            ref={videoRef}
-            className="h-full w-full object-cover"
-            poster={brandVideoPoster}
-            autoPlay
-            muted={isMuted}
-            playsInline
-            onEnded={advanceSlide}
-          />
-        ) : (
-          <img src={currentSlide.src} alt={currentSlide.label} className="h-full w-full object-cover" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/50" />
-        <div className="absolute inset-0 bg-grid-dark mask-radial opacity-40" />
-        {currentSlide.type === 'video' && (
-          <div className="pointer-events-none absolute right-4 top-24 flex items-center rounded-full glass-dark px-3 py-1.5 sm:right-6 lg:right-8">
-            <img src="/images/logo-mark.png" alt="Adihuman" className="h-4 w-auto sm:h-5" />
-          </div>
-        )}
-      </div>
-
-      <div className="relative mx-auto grid min-h-[100svh] w-full max-w-7xl grid-cols-1 items-center px-4 pb-32 pt-36 sm:px-6 lg:min-h-[820px] lg:grid-cols-[0.95fr_1.05fr] lg:px-8 lg:pb-40">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 max-w-3xl"
-        >
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full glass-dark py-1.5 pl-1.5 pr-4 text-xs font-semibold text-white/85">
-            <span className="flex items-center gap-1 rounded-full bg-brand-yellow px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-dark">
-              <Sparkles className="h-3 w-3" /> New
-            </span>
-            Corporate gifting, made personal
-          </div>
-          <h1 className="font-display text-[44px] font-extrabold leading-[0.95] tracking-tightest sm:text-7xl lg:text-[88px]">
-            Put your brand in <br className="hidden sm:block" />
-            <span className="text-gradient-animated">everyday moments.</span>
-          </h1>
-          <p className="mt-7 max-w-xl text-base leading-7 text-white/70 sm:text-lg sm:leading-8">
-            Custom T-shirts, premium gift sets, home accessories, electronics, bottles, mugs and more, made for your people and packed for your brand.
-          </p>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link to="/catalog-request" className="btn-primary !px-7 !py-4 !text-[15px] group">
-              Build your gift order <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-            </Link>
-            <Link to="/shop" className="btn-glass !px-7 !py-4 !text-[15px] group">
-              Explore products <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
-          </div>
-          <div className="mt-14 grid max-w-xl grid-cols-3 gap-3">
-            {[['1000+', 'Businesses served'], ['1,000+', 'Ways to customize'], ['Bulk', 'Order friendly']].map(([value, label]) => (
-              <div key={label} className="rounded-2xl glass-dark px-4 py-3.5">
-                <p className="font-display text-2xl font-extrabold text-brand-yellow sm:text-3xl">{value}</p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-white/50 sm:text-[11px]">{label}</p>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-
-        <div className="relative hidden min-h-[520px] items-center justify-center lg:flex">
-          <motion.div
-            aria-hidden="true"
-            className="absolute h-[410px] w-[410px] rounded-full border border-white/15"
-            animate={reduceMotion ? undefined : { rotate: 360 }}
-            transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
-          >
-            <span className="absolute -left-1 top-1/2 h-2.5 w-2.5 rounded-full bg-brand-yellow shadow-[0_0_20px_rgba(255,210,63,0.9)]" />
-            <span className="absolute right-10 top-10 h-2 w-2 rounded-full bg-white/80 shadow-[0_0_16px_rgba(255,255,255,0.8)]" />
-          </motion.div>
-          <div aria-hidden="true" className="absolute h-[330px] w-[330px] rounded-full border border-dashed border-white/10" />
-          <div aria-hidden="true" className="absolute h-[270px] w-[270px] rounded-full bg-brand-yellow/10 blur-3xl" />
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 24 }}
-            animate={reduceMotion ? { opacity: 1, scale: 1, y: 0 } : { opacity: 1, scale: 1, y: [0, -10, 0] }}
-            transition={reduceMotion ? { duration: 0.45 } : { opacity: { duration: 0.7 }, scale: { duration: 0.7 }, y: { duration: 6, repeat: Infinity, ease: 'easeInOut' } }}
-            className="relative z-10 w-full max-w-[570px] rounded-[30px] border border-white/25 bg-white/10 p-2.5 shadow-[0_35px_100px_-35px_rgba(0,0,0,0.9)] backdrop-blur-xl"
-          >
-            <div className="overflow-hidden rounded-[23px] bg-white">
-              <img
-                src="/images/showcase/hero-products.png"
-                alt="A collection of custom branded corporate gifts and products"
-                className="aspect-[2.32/1] w-full object-cover"
-              />
-            </div>
-            <div className="flex items-center justify-between gap-3 px-3 pb-1 pt-3">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-yellow">Made for your brand</p>
-                <p className="mt-1 text-sm font-semibold text-white">Everyday products. Lasting impressions.</p>
-              </div>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-yellow text-brand-dark shadow-glow">
-                <Sparkles className="h-4 w-4" />
-              </span>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 18, y: 10 }}
-            animate={reduceMotion ? { opacity: 1, x: 0, y: 0 } : { opacity: 1, x: 0, y: [0, -9, 0] }}
-            transition={reduceMotion ? { delay: 0.2, duration: 0.4 } : { opacity: { delay: 0.2, duration: 0.5 }, x: { delay: 0.2, duration: 0.5 }, y: { delay: 0.2, duration: 5, repeat: Infinity, ease: 'easeInOut' } }}
-            className="absolute -left-3 top-14 z-20 w-36 overflow-hidden rounded-2xl border border-white/30 bg-white p-1.5 shadow-2xl shadow-black/30 xl:-left-6"
-          >
-            <img src="/images/showcase/hero-brand.png" alt="" className="aspect-[1.27/1] w-full rounded-xl object-cover" />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: -14, y: 12 }}
-            animate={reduceMotion ? { opacity: 1, x: 0, y: 0 } : { opacity: 1, x: 0, y: [0, 10, 0] }}
-            transition={reduceMotion ? { delay: 0.3, duration: 0.4 } : { opacity: { delay: 0.3, duration: 0.5 }, x: { delay: 0.3, duration: 0.5 }, y: { delay: 0.4, duration: 5.5, repeat: Infinity, ease: 'easeInOut' } }}
-            className="absolute -bottom-2 right-1 z-20 flex items-center gap-3 rounded-2xl border border-white/20 bg-slate-950/75 p-2.5 pr-4 shadow-2xl shadow-black/30 backdrop-blur-xl xl:right-0"
-          >
-            <div className="flex -space-x-2">
-              <AnimatePresence mode="wait">
-                {floatingProducts.map((product, index) => product && (
-                  <motion.span
-                    key={`${product.name}-${iconOffset}`}
-                    initial={{ opacity: 0, scale: 0.7, x: 8 }}
-                    animate={{ opacity: 1, scale: 1, x: 0 }}
-                    exit={{ opacity: 0, scale: 0.7, x: -8 }}
-                    transition={{ duration: reduceMotion ? 0 : 0.3, delay: index * 0.06 }}
-                    className="block h-11 w-11 overflow-hidden rounded-full border-2 border-slate-950 bg-white"
-                  >
-                    <img src={product.image} alt="" className="h-full w-full object-cover" />
-                  </motion.span>
-                ))}
-              </AnimatePresence>
-            </div>
-            <div>
-              <p className="text-xs font-bold text-white">Your brand, everywhere</p>
-              <p className="mt-0.5 text-[10px] text-white/60">Designed to be remembered</p>
-            </div>
-            <ArrowUpRight className="h-4 w-4 text-brand-yellow" />
-          </motion.div>
-
-          <motion.div
-            aria-hidden="true"
-            className="absolute right-8 top-10 h-2 w-2 rounded-full bg-brand-yellow"
-            animate={reduceMotion ? undefined : { y: [0, -12, 0], opacity: [0.45, 1, 0.45] }}
-            transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.div
-            aria-hidden="true"
-            className="absolute bottom-16 left-12 h-1.5 w-1.5 rounded-full bg-white"
-            animate={reduceMotion ? undefined : { y: [0, 10, 0], opacity: [0.35, 0.9, 0.35] }}
-            transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        </div>
-      </div>
-
-      <div className="absolute inset-x-4 bottom-28 flex items-center justify-between gap-4 sm:inset-x-6 lg:bottom-32 lg:inset-x-8">
-        <div className="inline-flex items-center gap-2 rounded-full glass-dark px-3.5 py-2">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-yellow opacity-75" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-brand-yellow" />
-          </span>
-          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white">{currentSlide.label}</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="hidden gap-1.5 sm:flex">
-            {heroSlides.map((slide, index) => (
-              <button
-                key={slide.src}
-                type="button"
-                onClick={() => setActiveSlide(index)}
-                aria-label={`Show ${slide.label}`}
-                className={`h-1.5 overflow-hidden rounded-full bg-white/20 transition-all duration-500 ${index === activeSlide ? 'w-12' : 'w-6 hover:bg-white/40'}`}
-              >
-                <span className={`block h-full rounded-full bg-brand-yellow transition-all duration-300 ${index === activeSlide ? 'w-full' : index < activeSlide ? 'w-full opacity-50' : 'w-0'}`} />
-              </button>
-            ))}
-          </div>
-          {currentSlide.type === 'video' && (
-            <button
-              type="button"
-              onClick={() => setIsMuted((muted) => !muted)}
-              aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full glass-dark text-white transition hover:bg-white/20"
-            >
-              {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-            </button>
-          )}
-        </div>
-      </div>
-    </section>
+    <HeroSection products={allProducts} />
 
     {/* ================= VALUE PROPS (overlapping card) ================= */}
     <section className="relative z-10 mx-auto -mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
